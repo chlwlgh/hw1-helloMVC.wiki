@@ -12,9 +12,8 @@
 
 이렇게 3가지 파일을 추가 했습니다.
 
-# doRegister.java
-
-`<%@ page language="java" contentType="text/html; charset=UTF-8"
+# registerForm.jsp
+```<%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 
 <!DOCTYPE html>
@@ -79,4 +78,115 @@ div.ex {
 			</table>
 		</form>
 </body>
-</html>`
+</html>
+```
+
+***
+
+# registerSuccess.jsp
+
+```<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Insert title here</title>
+</head>
+
+<body>
+	<h1>You registered successfully.</h1>
+
+	<ul>
+		<li>Id: ${customer.id }
+		<li>password: ${customer.password }
+		<li>Name: ${customer.name }
+		<li>gender: ${customer.gender }
+		<li>Email: ${customer.email }
+	</ul>
+
+	<p>
+		<a href="/hw1-helloMVC/index.jsp"> go to home page </a>
+	</p>
+
+
+</body>
+</html>
+```
+
+
+***
+
+
+# doReguster.java
+
+
+```package controller;
+
+import java.io.IOException;
+import java.util.List;
+
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import model.Customer;
+import service.CustomerService;
+
+/**
+ * Servlet implementation class DoRegister
+ */
+@WebServlet("/doRegister")
+public class DoRegister extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * @see HttpServlet#HttpServlet()
+	 */
+	public DoRegister() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+
+	/**
+	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
+	 *      response)
+	 */
+	protected void doGet(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+		String id = request.getParameter("id");
+		String password = request.getParameter("password");
+		String name = request.getParameter("name");
+		String gender = request.getParameter("gender");
+		String email = request.getParameter("email");
+
+		Customer customer = new Customer(id, password, name, gender, email);
+		CustomerService service = (CustomerService) CustomerService.getInstance();
+		service.addCustomer(customer);
+
+		String page;
+		System.out.println(id);
+		System.out.println(password);
+		System.out.println(name);
+		System.out.println(gender);
+		System.out.println(email);
+		request.setAttribute("customer", customer);
+
+		if (id != "" && password != "" && name != "" && gender != "" && email != "") {
+			page = "/view/registerSuccess.jsp";
+
+		} else {
+			page = "/view/registerFail.jsp";
+		}
+
+		RequestDispatcher dispatcher = request.getRequestDispatcher(page);
+		dispatcher.forward(request, response);
+
+	}
+
+}
+```
